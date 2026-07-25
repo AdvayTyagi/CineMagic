@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   const { prompt } = req.body;
-  
+
   if (!prompt) {
     return res.status(400).json({ error: 'Prompt is required' });
   }
@@ -16,8 +16,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-    
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
     // TMDb Genre IDs mapping to help Gemini
     const genreMapping = `
       Action (28), Adventure (12), Animation (16), Comedy (35), Crime (80), 
@@ -43,7 +43,6 @@ export default async function handler(req, res) {
         }
       ],
       generationConfig: {
-        temperature: 0.7,
         responseMimeType: "application/json"
       }
     };
@@ -62,7 +61,7 @@ export default async function handler(req, res) {
 
     const data = await response.json();
     const generatedText = data.candidates[0].content.parts[0].text;
-    
+
     // Try to parse the JSON
     let resultJSON;
     try {

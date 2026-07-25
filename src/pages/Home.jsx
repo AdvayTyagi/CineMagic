@@ -55,7 +55,7 @@ export default function Home() {
           if (analysis.rationale) setMoodRationale(analysis.rationale);
           data = await discoverMoviesByMood(analysis.genres || [], analysis.keywords || []);
         } catch (apiError) {
-          setError('Mood search is unavailable locally without Vercel CLI or proper proxy setup. Try deploying to Vercel!');
+          setError(apiError.message || 'Mood search failed. Try again later.');
           data = { results: [] };
         }
       }
@@ -79,10 +79,10 @@ export default function Home() {
         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto pb-6">
           Search by title, actor, or just describe what you are in the mood for.
         </p>
-        
+
         <SearchBar onSearch={handleSearch} isSearching={isLoading && searchState.query !== ''} />
       </div>
-      
+
       <div>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -102,17 +102,17 @@ export default function Home() {
         ) : isLoading ? (
           <LoadingSkeleton count={10} />
         ) : (
-          <MovieGrid 
-            movies={movies} 
-            onMovieClick={(movie) => setSelectedMovieId(movie.id)} 
+          <MovieGrid
+            movies={movies}
+            onMovieClick={(movie) => setSelectedMovieId(movie.id)}
           />
         )}
       </div>
 
       {selectedMovieId && (
-        <MovieDetailModal 
-          movieId={selectedMovieId} 
-          onClose={() => setSelectedMovieId(null)} 
+        <MovieDetailModal
+          movieId={selectedMovieId}
+          onClose={() => setSelectedMovieId(null)}
         />
       )}
     </div>

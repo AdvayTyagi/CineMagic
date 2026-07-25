@@ -13,7 +13,14 @@ export const analyzeMood = async (prompt) => {
     });
 
     if (!response.ok) {
-      throw new Error('Failed to analyze mood');
+      let message = `Mood search failed (status ${response.status})`;
+      try {
+        const errorBody = await response.json();
+        if (errorBody?.error) message = errorBody.error;
+      } catch {
+        // response wasn't JSON, keep the default message
+      }
+      throw new Error(message);
     }
 
     const data = await response.json();
