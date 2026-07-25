@@ -63,13 +63,19 @@ export default async function handler(req, res) {
     const generatedText = data.candidates[0].content.parts[0].text;
 
     // Try to parse the JSON
+    // Try to parse the JSON
     let resultJSON;
     try {
       resultJSON = JSON.parse(generatedText);
     } catch (e) {
-      // In case Gemini still returns markdown formatting like ```json
-      const cleaned = generatedText.replace(/```json/g, '').replace(/```/g, '').trim();
-      resultJSON = JSON.parse(cleaned);
+      // The model sometimes wraps JSON in markdown fences or appends extra
+      // text (e.g. reasoning output). Extract just the JSON object itself.
+      const jsonMatch = generatedText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        console.error('Could not find JSON in Gemini response:', generatedText);
+        throw new Error('Gemini did not return valid JSON');
+      }
+      resultJSON = JSON.parse(jsonMatch[0]);
     }
 
     return res.status(200).json(resultJSON);
